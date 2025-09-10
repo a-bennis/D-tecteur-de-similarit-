@@ -1,0 +1,315 @@
+<div class="grid">
+    <!-- Header -->
+    <div class="col-12">
+        <div class="card mb-0">
+            <div class="flex justify-content-between align-items-center">
+                <div>
+                    <h3 class="text-900 font-bold mb-2">Tickets Dashboard</h3>
+                    <p class="text-600 mb-0">Analytics des tickets depuis Neo4j</p>
+                </div>
+                <div>
+                    <p-button 
+                        label="Actualiser" 
+                        icon="pi pi-refresh" 
+                        (onClick)="refreshData()"
+                        [loading]="dashboardLoading"
+                        styleClass="p-button-outlined">
+                    </p-button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading Spinner -->
+    <div class="col-12" *ngIf="dashboardLoading">
+        <div class="card">
+            <div class="text-center py-6">
+                <p-progressSpinner styleClass="w-4rem h-4rem"></p-progressSpinner>
+                <p class="text-600 mt-3">Chargement des données des tickets...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div class="col-12" *ngIf="dataError && !dashboardLoading">
+        <div class="card">
+            <div class="text-center py-6">
+                <i class="pi pi-exclamation-triangle text-red-500" style="font-size: 3rem"></i>
+                <h4 class="text-red-500 mt-3">Erreur de chargement</h4>
+                <p class="text-600">Impossible de charger les données des tickets.</p>
+                <p-button 
+                    label="Réessayer" 
+                    icon="pi pi-refresh" 
+                    (onClick)="refreshData()"
+                    styleClass="p-button-outlined mt-3">
+                </p-button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Dashboard Content -->
+    <ng-container *ngIf="!dashboardLoading && !dataError">
+        
+        <!-- Key Metrics Cards -->
+        <div class="col-12 lg:col-3 md:col-6">
+            <p-card styleClass="h-full">
+                <div class="flex justify-content-between align-items-start">
+                    <div>
+                        <span class="block text-600 font-medium mb-3">Total Tickets</span>
+                        <div class="text-900 font-bold text-xl">{{ ticketMetrics.totalTickets | number }}</div>
+                    </div>
+                    <div class="flex align-items-center justify-content-center bg-blue-100 border-round" 
+                         style="width:2.5rem;height:2.5rem">
+                        <i class="pi pi-ticket text-blue-500 text-xl"></i>
+                    </div>
+                </div>
+            </p-card>
+        </div>
+
+        <div class="col-12 lg:col-3 md:col-6">
+            <p-card styleClass="h-full">
+                <div class="flex justify-content-between align-items-start">
+                    <div>
+                        <span class="block text-600 font-medium mb-3">Tickets Résolus</span>
+                        <div class="text-900 font-bold text-xl">{{ ticketMetrics.resolvedTickets | number }}</div>
+                        <div class="text-green-500 font-medium" *ngIf="ticketMetrics.totalTickets > 0">
+                            {{ (ticketMetrics.resolvedTickets / ticketMetrics.totalTickets * 100) | number:'1.1-1' }}%
+                        </div>
+                    </div>
+                    <div class="flex align-items-center justify-content-center bg-green-100 border-round" 
+                         style="width:2.5rem;height:2.5rem">
+                        <i class="pi pi-check-circle text-green-500 text-xl"></i>
+                    </div>
+                </div>
+            </p-card>
+        </div>
+
+        <div class="col-12 lg:col-3 md:col-6">
+            <p-card styleClass="h-full">
+                <div class="flex justify-content-between align-items-start">
+                    <div>
+                        <span class="block text-600 font-medium mb-3">Tickets Ouverts</span>
+                        <div class="text-900 font-bold text-xl">{{ ticketMetrics.openTickets | number }}</div>
+                    </div>
+                    <div class="flex align-items-center justify-content-center bg-orange-100 border-round" 
+                         style="width:2.5rem;height:2.5rem">
+                        <i class="pi pi-exclamation-circle text-orange-500 text-xl"></i>
+                    </div>
+                </div>
+            </p-card>
+        </div>
+
+        <div class="col-12 lg:col-3 md:col-6">
+            <p-card styleClass="h-full">
+                <div class="flex justify-content-between align-items-start">
+                    <div>
+                        <span class="block text-600 font-medium mb-3">Tickets Critiques</span>
+                        <div class="text-900 font-bold text-xl">{{ ticketMetrics.criticalTickets | number }}</div>
+                    </div>
+                    <div class="flex align-items-center justify-content-center bg-red-100 border-round" 
+                         style="width:2.5rem;height:2.5rem">
+                        <i class="pi pi-times-circle text-red-500 text-xl"></i>
+                    </div>
+                </div>
+            </p-card>
+        </div>
+
+        <!-- Charts Row 1 -->
+        <div class="col-12 xl:col-6">
+            <p-card>
+                <ng-template pTemplate="header">
+                    <div class="flex align-items-center justify-content-between p-3">
+                        <h5 class="m-0">Ticket Count by Statut</h5>
+                        <i class="pi pi-chart-pie text-600"></i>
+                    </div>
+                </ng-template>
+                <p-chart 
+                    type="doughnut" 
+                    [data]="statusDistributionData" 
+                    [options]="statusDistributionOptions"
+                    [style]="{ height: '300px' }">
+                </p-chart>
+            </p-card>
+        </div>
+
+        <div class="col-12 xl:col-6">
+            <p-card>
+                <ng-template pTemplate="header">
+                    <div class="flex align-items-center justify-content-between p-3">
+                        <h5 class="m-0">Ticket Count by Priority</h5>
+                        <i class="pi pi-chart-pie text-600"></i>
+                    </div>
+                </ng-template>
+                <p-chart 
+                    type="doughnut" 
+                    [data]="priorityDistributionData" 
+                    [options]="priorityDistributionOptions"
+                    [style]="{ height: '300px' }">
+                </p-chart>
+            </p-card>
+        </div>
+
+        <!-- Charts Row 2 -->
+         
+
+        <!-- Charts Row 3 -->
+        <div class="col-12 xl:col-6">
+            <p-card>
+                <ng-template pTemplate="header">
+                    <div class="flex align-items-center justify-content-between p-3">
+                        <h5 class="m-0">Resolution Time</h5>
+                        <i class="pi pi-clock text-600"></i>
+                    </div>
+                </ng-template>
+                <p-chart 
+                    type="bar" 
+                    [data]="resolutionTimeData" 
+                    [options]="resolutionTimeOptions"
+                    [style]="{ height: '300px' }">
+                </p-chart>
+            </p-card>
+        </div>
+
+       
+
+        <!-- Recent Tickets Table -->
+        <div class="col-12">
+            <p-card>
+                <ng-template pTemplate="header">
+                    <div class="flex align-items-center justify-content-between p-3">
+                        <h5 class="m-0">Tickets Récents</h5>
+                        <i class="pi pi-list text-600"></i>
+                    </div>
+                </ng-template>
+                
+                <p-table 
+                    [value]="recentTickets" 
+                    [paginator]="true" 
+                    [rows]="10"
+                    [showCurrentPageReport]="true"
+                    currentPageReportTemplate="Affichage de {first} à {last} sur {totalRecords} tickets"
+                    [rowsPerPageOptions]="[5,10,20]"
+                    [loading]="dashboardLoading"
+                    [scrollable]="true">
+                    
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th>ID</th>
+                            <th>Titre</th>
+                            <th>Statut</th>
+                            <th>Priorité</th>
+                            <th>Assigné</th>
+                            <th>Date de Création</th>
+                            <th>Date de Résolution</th>
+                        </tr>
+                    </ng-template>
+                    
+                    <ng-template pTemplate="body" let-ticket>
+                        <tr>
+                            <td>
+                                <span class="font-medium">{{ ticket.id }}</span>
+                            </td>
+                            <td>
+                                <span class="font-medium" 
+                                      [pTooltip]="ticket.title" 
+                                      tooltipPosition="top">
+                                    {{ ticket.title.length > 50 ? (ticket.title | slice:0:50) + '...' : ticket.title }}
+                                </span>
+                            </td>
+                            <td>
+                                <p-tag 
+                                    [value]="ticket.status" 
+                                    [severity]="getStatusSeverity(ticket.status)">
+                                </p-tag>
+                            </td>
+                            <td>
+                                <p-tag 
+                                    [value]="ticket.priority" 
+                                    [severity]="getPrioritySeverity(ticket.priority)">
+                                </p-tag>
+                            </td>
+                            <td>
+                                <div class="flex align-items-center gap-2">
+                                    <p-avatar 
+                                        [label]="ticket.assignee ? ticket.assignee.charAt(0).toUpperCase() : '?'" 
+                                        shape="circle" 
+                                        size="small">
+                                    </p-avatar>
+                                    <span>{{ ticket.assignee || 'Non assigné' }}</span>
+                                </div>
+                            </td>
+                            <td>{{ formatDate(ticket.createdDate) }}</td>
+                            <td>{{ formatDate(ticket.resolvedDate) }}</td>
+                        </tr>
+                    </ng-template>
+                    
+                    <ng-template pTemplate="emptymessage">
+                        <tr>
+                            <td colspan="7" class="text-center py-4">
+                                <i class="pi pi-info-circle text-600"></i>
+                                <p class="text-600 mt-2">Aucun ticket trouvé</p>
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </p-card>
+        </div>
+
+        <!-- Summary Metrics -->
+        <div class="col-12 lg:col-6">
+            <p-card>
+                <ng-template pTemplate="header">
+                    <div class="flex align-items-center justify-content-between p-3">
+                        <h5 class="m-0">Métriques de Performance</h5>
+                        <i class="pi pi-chart-bar text-600"></i>
+                    </div>
+                </ng-template>
+                
+                <div class="flex flex-column gap-3">
+                    <div class="flex justify-content-between align-items-center">
+                        <span class="text-600">Temps de résolution moyen</span>
+                        <span class="font-bold">{{ ticketMetrics.avgResolutionTime }}</span>
+                    </div>
+                    <div class="flex justify-content-between align-items-center">
+                        <span class="text-600">Tickets ce mois</span>
+                        <span class="font-bold">{{ ticketMetrics.ticketsThisMonth | number }}</span>
+                    </div>
+                    <div class="flex justify-content-between align-items-center">
+                        <span class="text-600">Taux de résolution</span>
+                        <span class="font-bold text-green-500" *ngIf="ticketMetrics.totalTickets > 0">
+                            {{ (ticketMetrics.resolvedTickets / ticketMetrics.totalTickets * 100) | number:'1.1-1' }}%
+                        </span>
+                        <span class="font-bold" *ngIf="ticketMetrics.totalTickets === 0">0%</span>
+                    </div>
+                </div>
+            </p-card>
+        </div>
+
+        <div class="col-12 lg:col-6">
+            <p-card>
+                <ng-template pTemplate="header">
+                    <div class="flex align-items-center justify-content-between p-3">
+                        <h5 class="m-0">État du Système</h5>
+                        <i class="pi pi-cog text-600"></i>
+                    </div>
+                </ng-template>
+                
+                <div class="flex flex-column gap-3">
+                    <div class="flex justify-content-between align-items-center">
+                        <span class="text-600">Source de données</span>
+                        <p-tag value="Neo4j" severity="info"></p-tag>
+                    </div>
+                    <div class="flex justify-content-between align-items-center">
+                        <span class="text-600">Dernière mise à jour</span>
+                        <span class="font-medium">{{ getCurrentDateTime() }}</span>
+                    </div>
+                    <div class="flex justify-content-between align-items-center">
+                        <span class="text-600">Statut</span>
+                        <p-tag value="Actif" severity="success"></p-tag>
+                    </div>
+                </div>
+            </p-card>
+        </div>
+
+    </ng-container>
+</div> 

@@ -1,0 +1,226 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.grid {
+  margin: 0;
+  padding: 1rem;
+}
+
+.card {
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+  border: 1px solid var(--surface-border);
+  transition: all 0.3s ease;
+  
+  &:hover {
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+}
+
+.metric-card {
+  .metric-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--primary-color);
+  }
+  
+  .metric-icon {
+    border-radius: 50%;
+    width: 3rem;
+    height: 3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    i {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+.chart-container {
+  position: relative;
+  width: 100%;
+  height: 300px;
+}
+
+.status-indicators {
+  .status-item {
+    padding: 0.5rem;
+    border-radius: 8px;
+    background: var(--surface-ground);
+    border: 1px solid var(--surface-border);
+    
+    &.critical {
+      border-left: 4px solid #e74c3c;
+    }
+    
+    &.warning {
+      border-left: 4px solid #f39c12;
+    }
+    
+    &.success {
+      border-left: 4px solid #27ae60;
+    }
+    
+    &.info {
+      border-left: 4px solid #3498db;
+    }
+  }
+}
+
+.tickets-table {
+  :host ::ng-deep {
+    .p-datatable {
+      border-radius: 8px;
+      overflow: hidden;
+      
+      .p-datatable-header {
+        background: var(--surface-section);
+        border-bottom: 1px solid var(--surface-border);
+      }
+      
+      .p-datatable-thead > tr > th {
+        background: var(--surface-section);
+        color: var(--text-color);
+        font-weight: 600;
+        padding: 1rem;
+        border-bottom: 1px solid var(--surface-border);
+      }
+      
+      .p-datatable-tbody > tr > td {
+        padding: 1rem;
+        border-bottom: 1px solid var(--surface-border);
+      }
+      
+      .p-datatable-tbody > tr:hover {
+        background: var(--surface-hover);
+      }
+    }
+    
+    .p-paginator {
+      background: var(--surface-section);
+      border-top: 1px solid var(--surface-border);
+      padding: 1rem;
+    }
+  }
+}
+
+.error-state, .loading-state {
+  min-height: 400px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  
+  i {
+    margin-bottom: 1rem;
+  }
+}
+
+.refresh-btn {
+  :host ::ng-deep {
+    .p-button {
+      border-radius: 8px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+    }
+  }
+}
+
+.dashboard-header {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-color-dark) 100%);
+  color: white;
+  margin: -1rem -1rem 1rem -1rem;
+  padding: 2rem 1rem;
+  border-radius: 12px 12px 0 0;
+  
+  h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+  
+  p {
+    margin: 0.5rem 0 0 0;
+    opacity: 0.9;
+  }
+}
+
+.performance-metrics {
+  .metric-row {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--surface-border);
+    
+    &:last-child {
+      border-bottom: none;
+    }
+    
+    .metric-label {
+      font-weight: 500;
+      color: var(--text-color-secondary);
+    }
+    
+    .metric-value {
+      font-weight: 700;
+      color: var(--text-color);
+    }
+  }
+}
+
+.chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem;
+  border-bottom: 1px solid var(--surface-border);
+  background: var(--surface-section);
+  
+  h5 {
+    margin: 0;
+    color: var(--text-color);
+    font-weight: 600;
+  }
+  
+  i {
+    color: var(--text-color-secondary);
+  }
+}
+
+@media (max-width: 768px) {
+  .grid {
+    padding: 0.5rem;
+  }
+  
+  .card {
+    margin-bottom: 1rem;
+  }
+  
+  .metric-card {
+    .flex {
+      flex-direction: column;
+      text-align: center;
+      gap: 1rem;
+    }
+  }
+}
+
+// Dark mode adjustments
+@media (prefers-color-scheme: dark) {
+  .card {
+    background: var(--surface-card);
+    border-color: var(--surface-border);
+  }
+  
+  .chart-header {
+    background: var(--surface-section);
+  }
+} 

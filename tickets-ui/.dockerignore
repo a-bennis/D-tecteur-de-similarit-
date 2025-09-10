@@ -1,0 +1,129 @@
+# Angular Frontend - Docker Ignore File
+# Optimize Docker builds for Angular application
+
+# Dependencies
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Development files
+*.local
+.vscode/
+.idea/
+
+# Build outputs
+dist/
+.angular/
+.next/
+out/
+
+# Testing
+coverage/
+*.lcov
+.nyc_output/
+
+# Documentation
+*.md
+README*
+CHANGELOG*
+LICENSE*
+
+# Environment files
+.env*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Temporary files
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Angular specific
+.angular/
+e2e/
+src/**/*.spec.ts
+karma.conf.js
+protractor.conf.js
+
+# Editor files
+*.swp
+*.swo
+*~
+
+# Node modules (already handled by package.json)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Git
+.git/
+.gitignore
+
+# Docker
+Dockerfile*
+.dockerignore
+
+# Documentation
+README.md
+*.md
+docs/
+
+# Angular build output (will be created during build)
+dist/
+tmp/
+out-tsc/
+
+# Testing
+coverage/
+.nyc_output/
+karma.conf.js
+protractor.conf.js
+e2e/
+*.spec.ts
+
+# Environment files
+.env*
+!.env.example
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+.tmp/
+.sass-cache/
+.connect.lock
+.typings
+
+# Angular cache
+.angular/ 

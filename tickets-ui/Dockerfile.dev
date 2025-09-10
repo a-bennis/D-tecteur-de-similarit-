@@ -1,0 +1,50 @@
+# HPS Tickets UI - Angular Frontend Development Dockerfile
+# Optimized for development with hot reload
+
+FROM node:18-alpine
+
+# Set working directory
+WORKDIR /app
+
+# Install global dependencies
+RUN npm install -g @angular/cli
+
+# Copy package files first for better caching
+COPY package*.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy source code
+COPY . .
+
+# Expose port 4200 for Angular dev server
+EXPOSE 4200
+EXPOSE 49153
+
+# Create development startup script
+RUN echo '#!/bin/sh\n\
+echo " Starting Angular Development Server..."\n\
+echo "📁 Working directory: $(pwd)"\n\
+echo "📦 Node version: $(node --version)"\n\
+echo "📦 NPM version: $(npm --version)"\n\
+echo "📦 Angular CLI version: $(ng version --skip-git || echo \"Angular CLI not available\")"\n\
+\n\
+# Check if node_modules exists\n\
+if [ ! -d "node_modules" ]; then\n\
+    echo "📦 Installing dependencies..."\n\
+    npm ci\n\
+fi\n\
+\n\
+echo "🌟 Starting development server with hot reload..."\n\
+ng serve --host 0.0.0.0 --port 4200 --live-reload --watch --poll 1000' > /app/start-dev.sh
+
+# Make script executable
+RUN chmod +x /app/start-dev.sh
+
+# Health check for development
+HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
+  CMD wget --no-verbose --tries=1 --spider http://localhost:4200 || exit 1
+
+# Start development server
+CMD ["/app/start-dev.sh"] 
